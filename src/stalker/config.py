@@ -19,6 +19,25 @@ class TrackedTrader:
     username: str | None = None
 
 
+AWS_SECRET_NAME = "polymarket-stalker/prod/secrets"
+
+
+def _resolve_anthropic_key() -> str:
+    """Resolve Anthropic API key from env var or AWS Secrets Manager."""
+    key = os.getenv("ANTHROPIC_API_KEY", "")
+    if key:
+        return key
+
+    # Fall back to AWS Secrets Manager in production
+    try:
+        from sqphi_trade_kit.secrets import get_aws_secrets
+
+        secrets = get_aws_secrets(AWS_SECRET_NAME)
+        return secrets.get("ANTHROPIC_API_KEY", "")
+    except Exception:
+        return ""
+
+
 @dataclass
 class Settings:
     fetch_interval_hours: int = 6
@@ -26,9 +45,7 @@ class Settings:
     s3_bucket: str = "polymarket-stalker-data"
     aws_region: str = "us-east-1"
     storage_backend: str = field(default_factory=lambda: os.getenv("STORAGE_BACKEND", "lmdb"))
-    anthropic_api_key: str = field(
-        default_factory=lambda: os.getenv("ANTHROPIC_API_KEY", "")
-    )
+    anthropic_api_key: str = field(default_factory=_resolve_anthropic_key)
 
 
 @dataclass
