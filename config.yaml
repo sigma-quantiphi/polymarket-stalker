@@ -1,0 +1,16 @@
+traders:
+  - address: "0xe3726a1b9c6ba2f06585d1c9e01d00afaedaeb38"
+    label: "Trader A"
+
+  - address: "0xe8dd7741ccb12350957ec71e9ee332e0d1e6ec86"
+    label: "Trader B"
+
+  - username: "bjprolo"
+    label: "bjprolo"
+    # address resolved automatically at runtime
+
+settings:
+  fetch_interval_hours: 6
+  lmdb_path: "./data"
+  s3_bucket: "polymarket-stalker-data"
+  aws_region: "us-east-1"

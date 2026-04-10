@@ -1,0 +1,8 @@
+.venv/
+venv/
+cdk.out/
+data/
+node_modules/
+__pycache__/
+*.parquet
+*.lmdb

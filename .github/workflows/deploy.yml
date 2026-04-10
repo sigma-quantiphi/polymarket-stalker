@@ -1,0 +1,43 @@
+name: Deploy to AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install CDK dependencies
+        run: |
+          uv sync --extra infra
+          npm install -g aws-cdk
+
+      - name: CDK Synth
+        working-directory: infra
+        run: uv run cdk synth
+
+      - name: CDK Deploy
+        working-directory: infra
+        run: uv run cdk deploy --all --require-approval never
